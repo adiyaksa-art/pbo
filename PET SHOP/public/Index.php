@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Require untuk Database (sudah ada)
+// Logika tetap sama (tidak berubah)
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../core/Database.php';
 
@@ -12,7 +12,6 @@ $totalSales     = 0;
 try {
     $db = Database::getConnection();
 
-    // Koreksi: Tambah pengecekan tabel sebelum query
     $stmt = $db->query("SHOW TABLES LIKE 'products'");
     if ($stmt->rowCount() > 0) {
         $stmt = $db->query("SELECT COUNT(*) AS jml FROM products");
@@ -31,209 +30,252 @@ try {
         $totalSales = (int) $stmt->fetch()['jml'];
     }
 
-    // Alternatif OOP: Gunakan Product::all() untuk total produk (uncomment jika mau lebih OOP)
-    // $totalProducts = count(Product::all());
-
 } catch (Throwable $e) {
-    // Dashboard tetap tampil walau error
-    error_log("Error di index.php: " . $e->getMessage());  // Koreksi: Tambah logging untuk debug
+    error_log("Error di index.php: " . $e->getMessage());
 }
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Pet Shop Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Shop Modern Dashboard</title>
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
 
-    <!-- Custom Style -->
     <style>
-        body {
-            background-color: #f7fafc;
-            font-family: 'Segoe UI', sans-serif;
+        :root {
+            --primary-color: #10b981;
+            --primary-dark: #059669;
+            --bg-body: #f8fafc;
+            --text-dark: #1e293b;
         }
 
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-dark);
+        }
+
+        /* Navbar Style */
         .navbar {
-            background: linear-gradient(90deg, #2f855a, #38a169);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 1rem 0;
         }
 
         .navbar-brand {
-            font-weight: 600;
-            letter-spacing: 0.5px;
+            color: var(--primary-dark) !important;
+            font-weight: 700;
+            font-size: 1.25rem;
         }
 
-        .dashboard-title {
-            font-weight: 600;
-        }
-
+        /* Card Customization */
         .card {
-            border-radius: 16px;
-            transition: 0.2s ease-in-out;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Stat Cards */
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .bg-soft-green { background-color: #d1fae5; color: #065f46; }
+        .bg-soft-blue { background-color: #dbeafe; color: #1e40af; }
+        .bg-soft-orange { background-color: #ffedd5; color: #9a3412; }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0;
         }
 
         .stat-label {
-            font-size: 0.85rem;
-            color: #718096;
+            color: #64748b;
+            font-weight: 500;
+            font-size: 0.9rem;
         }
 
-        .stat-number {
-            font-size: 2.4rem;
-            font-weight: bold;
-            color: #2f855a;
+        /* Menu Action Cards */
+        .menu-card {
+            padding: 1.5rem;
+            height: 100%;
+            border: 1px solid #f1f5f9;
         }
 
-        .btn-primary {
-            background-color: #2f855a;
-            border-color: #2f855a;
+        .btn-action {
+            border-radius: 12px;
+            padding: 0.6rem 1.2rem;
+            font-weight: 600;
+            transition: 0.2s;
         }
 
-        .btn-primary:hover {
-            background-color: #276749;
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
         }
 
-        .btn-success {
-            background-color: #38a169;
-            border-color: #38a169;
+        .btn-primary-custom:hover {
+            background-color: var(--primary-dark);
+            color: white;
+        }
+
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+            font-weight: 700;
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 4px;
+            background: var(--primary-color);
+            border-radius: 2px;
         }
 
         footer {
-            font-size: 0.8rem;
-            color: #718096;
+            margin-top: 5rem;
+            padding: 2rem 0;
+            border-top: 1px solid #e2e8f0;
         }
     </style>
 </head>
-
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-dark">
+<nav class="navbar sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="index.php">🐾 PET SHOP MANAGEMENT</a>
+        <a class="navbar-brand" href="index.php">
+            <i class="fas fa-paw me-2"></i>PETSHOP PRO
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="badge bg-soft-green px-3 py-2 text-dark">Admin Mode</span>
+        </div>
     </div>
 </nav>
 
-<!-- CONTENT -->
-<div class="container py-4">
+<div class="container py-5">
 
-    <!-- HEADER -->
-    <div class="mb-4">
-        <h1 class="h3 dashboard-title">Dashboard Pet Shop</h1>
-        <p class="text-muted mb-0">
-            Sistem manajemen penjualan dan data hewan berbasis PHP OOP
-        </p>
+    <div class="row align-items-center mb-5">
+        <div class="col-md-8">
+            <h1 class="display-6 fw-bold mb-2">Dashboard Utama</h1>
+            <p class="text-muted fs-5">Selamat datang kembali! Berikut ringkasan performa Pet Shop Anda hari ini.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="sales_create.php" class="btn btn-primary-custom btn-action shadow-sm">
+                <i class="fas fa-plus me-2"></i>Transaksi Baru
+            </a>
+        </div>
     </div>
 
-    <!-- STATISTIK -->
-    <div class="row g-4 mb-4">
+    <div class="row g-4 mb-5">
         <div class="col-md-4">
-            <div class="card shadow-sm">
+            <div class="card p-3">
                 <div class="card-body">
-                    <div class="stat-label">Total Hewan / Produk</div>
-                    <div class="stat-number"><?= htmlspecialchars((string) $totalProducts) ?></div>  <!-- Koreksi: Tambah htmlspecialchars untuk keamanan -->
-                    <a href="products.php" class="text-success small text-decoration-none">
-                        Kelola data hewan →
+                    <div class="stat-icon bg-soft-green">
+                        <i class="fas fa-dog"></i>
+                    </div>
+                    <div class="stat-label">Total Produk/Hewan</div>
+                    <div class="stat-number"><?= htmlspecialchars((string) $totalProducts) ?></div>
+                    <a href="products.php" class="text-success mt-2 d-inline-block text-decoration-none small fw-bold">
+                        Detail Katalog <i class="fas fa-arrow-right ms-1" style="font-size: 0.7rem;"></i>
                     </a>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card shadow-sm">
+            <div class="card p-3">
                 <div class="card-body">
-                    <div class="stat-label">Total Customer</div>
+                    <div class="stat-icon bg-soft-blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-label">Customer Terdaftar</div>
                     <div class="stat-number"><?= htmlspecialchars((string) $totalCustomers) ?></div>
-                    <a href="customers.php" class="text-success small text-decoration-none">
-                        Kelola customer →
+                    <a href="customers.php" class="text-primary mt-2 d-inline-block text-decoration-none small fw-bold">
+                        Lihat Member <i class="fas fa-arrow-right ms-1" style="font-size: 0.7rem;"></i>
                     </a>
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card shadow-sm">
+            <div class="card p-3">
                 <div class="card-body">
+                    <div class="stat-icon bg-soft-orange">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
                     <div class="stat-label">Total Transaksi</div>
                     <div class="stat-number"><?= htmlspecialchars((string) $totalSales) ?></div>
-                    <a href="sales_report.php" class="text-success small text-decoration-none">
-                        Lihat laporan →
+                    <a href="sales_report.php" class="text-warning mt-2 d-inline-block text-decoration-none small fw-bold">
+                        Laporan Penjualan <i class="fas fa-arrow-right ms-1" style="font-size: 0.7rem;"></i>
                     </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- MENU UTAMA -->
+    <h3 class="section-title">Manajemen Sistem</h3>
     <div class="row g-4">
-        <div class="col-md-3">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h5>🐶 Master Hewan</h5>
-                    <p class="text-muted small flex-grow-1">
-                        Kelola data hewan: kode, jenis hewan, warna, umur, jenis kelamin, vaksin, harga, dan stok.
-                    </p>
-                    <a href="products.php" class="btn btn-primary btn-sm">
-                        Buka
-                    </a>
-                </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card menu-card">
+                <h5 class="fw-bold mb-3"><i class="fas fa-box-open text-success me-2"></i>Produk</h5>
+                <p class="text-muted small mb-4">Kelola inventaris hewan, stok, status vaksinasi, dan harga jual secara realtime.</p>
+                <a href="products.php" class="btn btn-outline-dark btn-action mt-auto">Buka Inventori</a>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h5>👤 Master Customer</h5>
-                    <p class="text-muted small flex-grow-1">
-                        Kelola data pelanggan pet shop.
-                    </p>
-                    <a href="customers.php" class="btn btn-primary btn-sm">
-                        Buka
-                    </a>
-                </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card menu-card">
+                <h5 class="fw-bold mb-3"><i class="fas fa-user-friends text-primary me-2"></i>Customer</h5>
+                <p class="text-muted small mb-4">Database pelanggan tetap untuk mempermudah tracking riwayat belanja mereka.</p>
+                <a href="customers.php" class="btn btn-outline-dark btn-action mt-auto">Buka Customer</a>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h5>💳 Transaksi</h5>
-                    <p class="text-muted small flex-grow-1">
-                        Proses transaksi penjualan hewan.
-                    </p>
-                    <a href="sales_create.php" class="btn btn-success btn-sm">
-                        Buat Transaksi
-                    </a>
-                </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card menu-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                <h5 class="fw-bold mb-3 text-white"><i class="fas fa-cash-register me-2"></i>Kasir</h5>
+                <p class="text-white opacity-75 small mb-4">Input transaksi penjualan hewan dengan cepat dan integrasi otomatis ke stok.</p>
+                <a href="sales_create.php" class="btn btn-light btn-action mt-auto">Mulai Jual</a>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h5>📊 Laporan</h5>
-                    <p class="text-muted small flex-grow-1">
-                        Laporan transaksi berdasarkan tanggal.
-                    </p>
-                    <a href="sales_report.php" class="btn btn-outline-secondary btn-sm">
-                        Lihat
-                    </a>
-                </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card menu-card">
+                <h5 class="fw-bold mb-3"><i class="fas fa-chart-line text-danger me-2"></i>Laporan</h5>
+                <p class="text-muted small mb-4">Analisa pendapatan pet shop berdasarkan periode harian atau bulanan.</p>
+                <a href="sales_report.php" class="btn btn-outline-dark btn-action mt-auto">Lihat Laporan</a>
             </div>
         </div>
     </div>
 
-    <hr class="my-4">
-
-    <!-- FOOTER -->
-    <footer>
-        Modul Praktikum PBO – Implementasi OOP (Class, Enkapsulasi, Inheritance, Polimorfisme)  
-        dalam aplikasi **Pet Shop berbasis PHP Native**
+    <footer class="text-center">
+        <p class="mb-1 fw-semibold">Pet Shop Management System v2.0</p>
+        <p class="text-muted small">Implementasi PBO: Enkapsulasi & Polimorfisme dalam PHP Native</p>
     </footer>
 
 </div>
